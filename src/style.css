@@ -11,7 +11,7 @@
   font-optical-sizing: auto;
   font-weight: 400;
 
-  --green: #338c46;
+  --green: #2f7a3b;
   --green-hover: #287439;
   --green-soft: #eef7ef;
   --green-border: #c3dec7;
@@ -198,7 +198,7 @@ img {
 .header-search:focus-within {
   border-color: var(--green-border);
   background: #fff;
-  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  box-shadow: 0 0 0 3px var(--green);
 }
 
 .header-search svg,
@@ -344,7 +344,7 @@ img {
 
 .hero-search:focus-within {
   border-color: var(--green-border);
-  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  box-shadow: 0 0 0 3px var(--green);
 }
 
 .hero-search-icon {
@@ -543,7 +543,7 @@ img {
 }
 
 .category-pill:focus-visible {
-  outline: 3px solid rgb(51 140 70 / 32%);
+  outline: 3px solid var(--green);
   outline-offset: 2px;
 }
 
@@ -598,7 +598,7 @@ img {
 
 .catalog-search:focus-within {
   border-color: var(--green-border);
-  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  box-shadow: 0 0 0 3px var(--green);
 }
 
 .catalog-search input {
@@ -775,7 +775,7 @@ img {
 .sort-control select:focus-visible,
 .filter-control select:focus-visible {
   border-color: var(--green-border);
-  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  box-shadow: 0 0 0 3px var(--green);
   outline: 0;
 }
 
@@ -803,7 +803,7 @@ img {
 .sort-control select:focus-visible,
 .filter-control select:focus-visible {
   border-color: var(--green-border);
-  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  box-shadow: 0 0 0 3px var(--green);
   outline: 0;
 }
 
@@ -815,7 +815,7 @@ img {
 .popular-category:focus-visible,
 .primary-button:focus-visible,
 .nav-link:focus-visible {
-  outline: 3px solid rgb(51 140 70 / 32%);
+  outline: 3px solid var(--green);
   outline-offset: 2px;
 }
 
@@ -1821,7 +1821,7 @@ img {
 .review-field input:focus-visible,
 .review-field textarea:focus-visible {
   border-color: var(--green-border);
-  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  box-shadow: 0 0 0 3px var(--green);
   outline: 0;
 }
 
