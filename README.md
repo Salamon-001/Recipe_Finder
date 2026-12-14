@@ -73,4 +73,6 @@ npm run preview
 
 ## Deployment
 
-A public deployment link has not been added yet. The project can be run locally using the commands above.
+The project is published on GitHub Pages:
+
+https://salamon-001.github.io/Recipe_Finder/
