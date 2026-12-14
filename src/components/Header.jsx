@@ -11,7 +11,7 @@ const navigation = [
   ['About', '#about'],
 ]
 
-export default function Header() {
+export default function Header({ query, onQueryChange, onSearch }) {
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -35,10 +35,23 @@ export default function Header() {
         </nav>
 
         <div className="header-actions">
-          <label className="header-search">
+          <form
+            className="header-search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault()
+              onSearch(query)
+            }}
+          >
             <SearchIcon />
-            <input type="search" placeholder="Search recipes..." aria-label="Search recipes" />
-          </label>
+            <input
+              type="search"
+              placeholder="Search recipes..."
+              aria-label="Search recipes"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+            />
+          </form>
           <button className="icon-button profile-button" type="button" aria-label="Your profile">
             <UserIcon />
           </button>

@@ -1,53 +1,187 @@
 import React from 'react'
+import FilterPanel from './FilterPanel.jsx'
 import RecipeCard from './RecipeCard.jsx'
-import { ArrowIcon } from './Icons.jsx'
+import SearchBar from './SearchBar.jsx'
+import { recipes } from '../data/recipes.js'
+import { SearchIcon } from './Icons.jsx'
 
-const recipes = [
-  {
-    name: 'Grilled Chicken',
-    time: 30,
-    alt: 'Golden grilled chicken with fresh herbs',
-    image:
-      'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=800&q=85',
-  },
-  {
-    name: 'Creamy Pasta',
-    time: 20,
-    alt: 'A bowl of spaghetti topped with fresh herbs',
-    image:
-      'https://images.unsplash.com/photo-1641729928650-d53ca1df0ea6?auto=format&fit=crop&w=800&q=85',
-  },
-  {
-    name: 'Healthy Salad',
-    time: 45,
-    alt: 'Colorful bowl of fresh vegetables and greens',
-    image:
-      'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=85',
-  },
-  {
-    name: 'Berry Breakfast Bowl',
-    time: 15,
-    alt: 'Breakfast bowl with berries and fruit',
-    image:
-      'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=85',
-  },
-]
+const filterLabels = {
+  category: 'Category',
+  cuisine: 'Cuisine',
+  diet: 'Diet',
+  maxTime: 'Cooking time',
+  difficulty: 'Difficulty',
+}
 
-export default function TrendingRecipes() {
+const timeLabels = {
+  15: 'Under 15 min',
+  30: 'Under 30 min',
+  45: 'Under 45 min',
+  60: 'Under 60 min',
+}
+
+function getFilterValueLabel(key, value) {
+  return key === 'maxTime' ? timeLabels[value] ?? value : value
+}
+
+export default function TrendingRecipes({
+  query,
+  onQueryChange,
+  onSearch,
+  filters,
+  onFilterChange,
+  onApplyFilters,
+  onResetFilters,
+  onClearAll,
+}) {
+  const [sortBy, setSortBy] = React.useState('popular')
+  const searchTerm = query.trim().toLowerCase()
+
+  const matchingRecipes = recipes.filter((recipe) => {
+    const matchesSearch =
+      !searchTerm ||
+      [recipe.name, recipe.category, recipe.cuisine, ...recipe.ingredients]
+        .join(' ')
+        .toLowerCase()
+        .includes(searchTerm)
+    const matchesCategory =
+      !filters.category ||
+      recipe.category === filters.category ||
+      recipe.categories?.includes(filters.category) ||
+      recipe.diets.includes(filters.category)
+    const matchesCuisine = !filters.cuisine || recipe.cuisine === filters.cuisine
+    const matchesDiet = !filters.diet || recipe.diets.includes(filters.diet)
+    const matchesTime = !filters.maxTime || recipe.time <= Number(filters.maxTime)
+    const matchesDifficulty = !filters.difficulty || recipe.difficulty === filters.difficulty
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesCuisine &&
+      matchesDiet &&
+      matchesTime &&
+      matchesDifficulty
+    )
+  })
+
+  const sortedRecipes = [...matchingRecipes].sort((first, second) => {
+    if (sortBy === 'time') return first.time - second.time
+    if (sortBy === 'newest') return first.added - second.added
+    return second.popularity - first.popularity
+  })
+
+  const activeFilters = Object.entries(filters).filter(([, value]) => value)
+  const firstActiveFilter = activeFilters[0]
+
   return (
     <section className="trending-section" id="trending">
       <div className="trending-inner">
-        <div className="section-heading">
-          <h2>Trending Recipes</h2>
-          <a className="view-all" href="#trending">
-            View all <ArrowIcon />
-          </a>
+        <div className="section-heading recipe-finder-heading">
+          <div>
+            <p className="section-eyebrow">YOUR NEXT FAVORITE MEAL</p>
+            <h2>Find your next recipe</h2>
+          </div>
         </div>
-        <div className="recipe-grid">
-          {recipes.map((recipe) => (
-            <RecipeCard key={recipe.name} {...recipe} />
-          ))}
+
+        <FilterPanel filters={filters} onChange={onFilterChange} onApply={onApplyFilters}>
+          <SearchBar
+            query={query}
+            onQueryChange={onQueryChange}
+            onSearch={onSearch}
+            className="catalog-search"
+            placeholder="Search recipes or ingredients..."
+            ariaLabel="Search recipes or ingredients"
+          />
+        </FilterPanel>
+
+        {activeFilters.length > 0 && (
+          <div className="active-filter-row">
+            <div className="active-filter-chips" role="group" aria-label="Active filters">
+              {activeFilters.map(([key, value]) => (
+                <button
+                  className="active-filter-chip"
+                  type="button"
+                  key={key}
+                  aria-label={`Remove ${filterLabels[key]} filter: ${getFilterValueLabel(
+                    key,
+                    value,
+                  )}`}
+                  onClick={() => onFilterChange(key, '')}
+                >
+                  <span>
+                    {filterLabels[key]}: {getFilterValueLabel(key, value)}
+                  </span>
+                  <span className="active-filter-remove" aria-hidden="true">
+                    ×
+                  </span>
+                </button>
+              ))}
+            </div>
+            <button className="clear-active-filters" type="button" onClick={onResetFilters}>
+              Clear all
+            </button>
+          </div>
+        )}
+
+        <div className="results-toolbar">
+          <div className="results-summary" aria-live="polite" aria-atomic="true">
+            <p>
+              <strong>{sortedRecipes.length}</strong>{' '}
+              {sortedRecipes.length === 1 ? 'recipe' : 'recipes'} found
+              {searchTerm && <span> for “{query.trim()}”</span>}
+            </p>
+          </div>
+          <label className="sort-control">
+            <span>Sort by</span>
+            <select
+              aria-label="Sort recipes"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value)}
+            >
+              <option value="popular">Most popular</option>
+              <option value="time">Quickest</option>
+              <option value="newest">Recently added</option>
+            </select>
+          </label>
         </div>
+
+        {sortedRecipes.length > 0 ? (
+          <div className="recipe-grid">
+            {sortedRecipes.map((recipe) => (
+              <RecipeCard key={recipe.id} {...recipe} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-results">
+            <SearchIcon className="empty-results-icon" />
+            <h3>No recipes found</h3>
+            <p>
+              {firstActiveFilter
+                ? `Try removing “${filterLabels[firstActiveFilter[0]]}: ${getFilterValueLabel(
+                    firstActiveFilter[0],
+                    firstActiveFilter[1],
+                  )}” to broaden your results.`
+                : 'Try a different search term or clear your search to see more recipes.'}
+            </p>
+            <div className="empty-results-actions">
+              {firstActiveFilter && (
+                <button
+                  type="button"
+                  onClick={() => onFilterChange(firstActiveFilter[0], '')}
+                >
+                  Remove {filterLabels[firstActiveFilter[0]]}
+                </button>
+              )}
+              <button
+                className={firstActiveFilter ? 'secondary' : ''}
+                type="button"
+                onClick={onClearAll}
+              >
+                Clear search and filters
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )

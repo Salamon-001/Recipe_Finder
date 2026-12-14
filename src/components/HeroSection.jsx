@@ -2,7 +2,7 @@ import React from 'react'
 import PopularCategories from './PopularCategories.jsx'
 import SearchBar from './SearchBar.jsx'
 
-export default function HeroSection() {
+export default function HeroSection({ query, onQueryChange, onSearch }) {
   return (
     <section className="hero-section">
       <div className="hero-inner">
@@ -15,7 +15,7 @@ export default function HeroSection() {
           <p>
             Discover easy, tasty and inspiring recipes for every mood, occasion and skill level.
           </p>
-          <SearchBar />
+          <SearchBar query={query} onQueryChange={onQueryChange} onSearch={onSearch} />
           <PopularCategories />
         </div>
 

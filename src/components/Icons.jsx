@@ -9,6 +9,17 @@ export function SearchIcon(props) {
   )
 }
 
+
+export function FilterIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path d="M4 6h16M7 12h10m-7 6h4" />
+      <circle cx="8" cy="6" r="1.5" />
+      <circle cx="15" cy="12" r="1.5" />
+      <circle cx="11" cy="18" r="1.5" />
+    </svg>
+  )
+}
 export function LeafIcon(props) {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" {...props}>
