@@ -4,6 +4,7 @@ import { initialFilters } from './components/FilterPanel.jsx'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import { recipes as fallbackRecipes } from './data/recipes.js'
+import { useLocalStorage } from './hooks/useLocalStorage.js'
 import AboutPage from './pages/AboutPage.jsx'
 import FavoritesPage from './pages/FavoritesPage.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -14,17 +15,6 @@ import { DEFAULT_CATEGORIES, fetchCategories, fetchMeals } from './services/meal
 
 const FAVORITES_STORAGE_KEY = 'tastyfood_favorites_v1'
 const RECENT_STORAGE_KEY = 'tastyfood_recent_v1'
-
-function loadStoredList(key) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -43,29 +33,13 @@ export default function App() {
   const [recipes, setRecipes] = React.useState(fallbackRecipes)
   const [loading, setLoading] = React.useState(true)
   const [apiError, setApiError] = React.useState('')
-  const [favorites, setFavorites] = React.useState(() => loadStoredList(FAVORITES_STORAGE_KEY))
-  const [recentlyViewed, setRecentlyViewed] = React.useState(() => loadStoredList(RECENT_STORAGE_KEY))
+  const [favorites, setFavorites] = useLocalStorage(FAVORITES_STORAGE_KEY, [])
+  const [recentlyViewed, setRecentlyViewed] = useLocalStorage(RECENT_STORAGE_KEY, [])
 
   const favoriteIds = React.useMemo(
     () => new Set(favorites.map((item) => item.id)),
     [favorites],
   )
-
-  React.useEffect(() => {
-    try {
-      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites))
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [favorites])
-
-  React.useEffect(() => {
-    try {
-      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentlyViewed))
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [recentlyViewed])
 
   React.useEffect(() => {
     let cancelled = false

@@ -12,6 +12,7 @@ import {
 } from '../components/Icons.jsx'
 import RecipeCard from '../components/RecipeCard.jsx'
 import { recipes as fallbackRecipes } from '../data/recipes.js'
+import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { fetchMealById, formatScaledAmount } from '../services/mealApi.js'
 
 function getRelatedRecipes(currentRecipe, allRecipes) {
@@ -43,28 +44,6 @@ function getRelatedRecipes(currentRecipe, allRecipes) {
 
 const REVIEWS_STORAGE_KEY = 'tastyfood_reviews_v1'
 
-function loadRecipeReviews(recipeId) {
-  try {
-    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed?.[recipeId]) ? parsed[recipeId] : []
-  } catch {
-    return []
-  }
-}
-
-function saveRecipeReviews(recipeId, reviewsList) {
-  try {
-    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : {}
-    parsed[recipeId] = reviewsList
-    localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(parsed))
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 export default function RecipeDetailPage({
   recipes,
   favorites,
@@ -84,15 +63,16 @@ export default function RecipeDetailPage({
   const [imgError, setImgError] = React.useState(false)
   const [servings, setServings] = React.useState(cachedRecipe?.servings || 4)
   const [completedSteps, setCompletedSteps] = React.useState(() => new Set())
-  const [reviews, setReviews] = React.useState(() => loadRecipeReviews(id))
+  const [allReviews, setAllReviews] = useLocalStorage(REVIEWS_STORAGE_KEY, {})
   const [reviewAuthor, setReviewAuthor] = React.useState('')
   const [reviewRating, setReviewRating] = React.useState(5)
   const [reviewComment, setReviewComment] = React.useState('')
 
+  const reviews = Array.isArray(allReviews?.[id]) ? allReviews[id] : []
+
   React.useEffect(() => {
     setImgError(false)
     setCompletedSteps(new Set())
-    setReviews(loadRecipeReviews(id))
 
     const initial =
       recipes.find((item) => item.id === id) ||
@@ -185,8 +165,7 @@ export default function RecipeDetailPage({
       createdAt: new Date().toLocaleDateString(),
     }
     const nextReviews = [newReview, ...reviews]
-    setReviews(nextReviews)
-    saveRecipeReviews(recipe.id, nextReviews)
+    setAllReviews((prev) => ({ ...(prev || {}), [recipe.id]: nextReviews }))
     setReviewAuthor('')
     setReviewRating(5)
     setReviewComment('')
