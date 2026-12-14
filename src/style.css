@@ -2219,6 +2219,18 @@ img {
 }
 
 @media (max-width: 520px) {
+  .search-filter-row {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-toggle {
+    width: 100%;
+  }
+
+  .review-form-row {
+    grid-template-columns: 1fr;
+  }
+
   .recipe-grid {
     grid-template-columns: 1fr;
   }
