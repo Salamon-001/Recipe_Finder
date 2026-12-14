@@ -1,6 +1,6 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
-import { FilterIcon } from './Icons.jsx'
+import { CloseIcon, FilterIcon } from './Icons.jsx'
 
 export const initialFilters = {
   category: '',
@@ -10,16 +10,23 @@ export const initialFilters = {
   difficulty: '',
 }
 
-const controls = [
-  {
-    name: 'category',
-    label: 'Category',
-    options: ['Quick Dinner', 'Healthy', 'Vegetarian', 'Desserts', 'Breakfast', 'Air Fryer'],
-  },
+const advancedControls = [
   {
     name: 'cuisine',
     label: 'Cuisine',
-    options: ['American', 'Asian', 'French', 'Italian', 'Mediterranean'],
+    options: [
+      'American',
+      'Asian',
+      'British',
+      'Chinese',
+      'French',
+      'Indian',
+      'Italian',
+      'Japanese',
+      'Mediterranean',
+      'Mexican',
+      'Thai',
+    ],
   },
   {
     name: 'diet',
@@ -43,45 +50,59 @@ const controls = [
   },
 ]
 
-function FilterFields({ filters, onChange }) {
+function FilterFields({ filters, onChange, availableCuisines }) {
   return (
     <div className="filter-fields">
-      {controls.map(({ name, label, options }) => (
-        <label className="filter-control" key={name}>
-          <span>{label}</span>
-          <select
-            className={filters[name] ? 'has-value' : ''}
-            value={filters[name]}
-            onChange={(event) => onChange(name, event.target.value)}
-            aria-label={label}
-          >
-            <option value="">{`Any ${label.toLowerCase()}`}</option>
-            {options.map((option) => {
-              const [value, text] = Array.isArray(option) ? option : [option, option]
-              return (
-                <option value={value} key={value}>
-                  {text}
-                </option>
-              )
-            })}
-          </select>
-        </label>
-      ))}
+      {advancedControls.map(({ name, label, options }) => {
+        const resolvedOptions =
+          name === 'cuisine' && availableCuisines?.length ? availableCuisines : options
+
+        return (
+          <label className="filter-control" key={name}>
+            <span>{label}</span>
+            <select
+              className={filters[name] ? 'has-value' : ''}
+              value={filters[name]}
+              onChange={(event) => onChange(name, event.target.value)}
+              aria-label={label}
+            >
+              <option value="">{`Any ${label.toLowerCase()}`}</option>
+              {resolvedOptions.map((option) => {
+                const [value, text] = Array.isArray(option) ? option : [option, option]
+                return (
+                  <option value={value} key={value}>
+                    {text}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
+        )
+      })}
     </div>
   )
 }
 
-export default function FilterPanel({ filters, onChange, onApply, children }) {
+export default function FilterPanel({
+  filters,
+  onChange,
+  onApply,
+  availableCuisines,
+  children,
+}) {
   const [isMobile, setIsMobile] = React.useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
   )
-  const [desktopExpanded, setDesktopExpanded] = React.useState(true)
+  const [desktopExpanded, setDesktopExpanded] = React.useState(false)
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const [draftFilters, setDraftFilters] = React.useState(filters)
   const triggerRef = React.useRef(null)
   const closeButtonRef = React.useRef(null)
   const sheetRef = React.useRef(null)
-  const activeCount = Object.values(filters).filter(Boolean).length
+
+  const activeAdvancedCount = ['cuisine', 'diet', 'maxTime', 'difficulty'].filter(
+    (key) => Boolean(filters[key]),
+  ).length
 
   React.useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 767px)')
@@ -162,7 +183,7 @@ export default function FilterPanel({ filters, onChange, onApply, children }) {
           type="button"
           aria-expanded={isMobile ? mobileOpen : desktopExpanded}
           aria-controls={isMobile ? (mobileOpen ? 'filter-sheet' : undefined) : 'recipe-filters'}
-          aria-label={`Filters, ${activeCount} active`}
+          aria-label={`Filters, ${activeAdvancedCount} active`}
           onClick={() => {
             if (isMobile) {
               if (!mobileOpen) openMobileSheet()
@@ -173,9 +194,11 @@ export default function FilterPanel({ filters, onChange, onApply, children }) {
         >
           <FilterIcon className="filter-toggle-icon" />
           <span>Filters</span>
-          <span className="filter-count" aria-hidden="true">
-            {activeCount}
-          </span>
+          {activeAdvancedCount > 0 && (
+            <span className="filter-count" aria-hidden="true">
+              {activeAdvancedCount}
+            </span>
+          )}
         </button>
       </div>
 
@@ -185,7 +208,11 @@ export default function FilterPanel({ filters, onChange, onApply, children }) {
         role="group"
         aria-label="Filter recipes"
       >
-        <FilterFields filters={filters} onChange={onChange} />
+        <FilterFields
+          filters={filters}
+          onChange={onChange}
+          availableCuisines={availableCuisines}
+        />
       </div>
 
       {mobileOpen &&
@@ -213,17 +240,26 @@ export default function FilterPanel({ filters, onChange, onApply, children }) {
                   aria-label="Close filters"
                   onClick={closeMobileSheet}
                 >
-                  ×
+                  <CloseIcon />
                 </button>
               </div>
               <div className="filter-sheet-content">
-                <FilterFields filters={draftFilters} onChange={updateDraft} />
+                <FilterFields
+                  filters={draftFilters}
+                  onChange={updateDraft}
+                  availableCuisines={availableCuisines}
+                />
               </div>
               <div className="filter-sheet-actions">
                 <button
                   className="filter-sheet-reset"
                   type="button"
-                  onClick={() => setDraftFilters(initialFilters)}
+                  onClick={() =>
+                    setDraftFilters((prev) => ({
+                      ...initialFilters,
+                      category: prev.category,
+                    }))
+                  }
                 >
                   Reset
                 </button>

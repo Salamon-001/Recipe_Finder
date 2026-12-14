@@ -14,8 +14,7 @@ export default function HeroSection({
       <div className="hero-inner">
         <div className="hero-copy">
           <h1>
-            Delicious Recipes
-            <br />
+            Delicious Recipes{' '}
             <span className="hero-title-line">
               Made for <em>Real Life</em>
             </span>
@@ -31,12 +30,12 @@ export default function HeroSection({
         </div>
 
         <div className="hero-photo-wrap">
+          <span className="hero-decoration" aria-hidden="true" />
           <img
             className="hero-photo"
             src="https://images.unsplash.com/photo-1671523557969-14e564017d09?auto=format&fit=crop&w=1200&q=85"
             alt="A bowl of pasta with cherry tomatoes and fresh basil"
           />
-          <span className="hero-decoration" aria-hidden="true" />
         </div>
       </div>
     </section>

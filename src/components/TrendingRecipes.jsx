@@ -1,9 +1,9 @@
 import React from 'react'
+import CategoryBar from './CategoryBar.jsx'
 import FilterPanel from './FilterPanel.jsx'
+import { CloseIcon, SearchIcon } from './Icons.jsx'
 import RecipeCard from './RecipeCard.jsx'
 import SearchBar from './SearchBar.jsx'
-import { recipes } from '../data/recipes.js'
-import { SearchIcon } from './Icons.jsx'
 
 const filterLabels = {
   category: 'Category',
@@ -25,6 +25,10 @@ function getFilterValueLabel(key, value) {
 }
 
 export default function TrendingRecipes({
+  recipes,
+  categories,
+  loading = false,
+  error = '',
   query,
   onQueryChange,
   onSearch,
@@ -33,25 +37,37 @@ export default function TrendingRecipes({
   onApplyFilters,
   onResetFilters,
   onClearAll,
+  favoriteIds,
+  onToggleFavorite,
+  hideHeading = false,
 }) {
   const [sortBy, setSortBy] = React.useState('popular')
   const searchTerm = query.trim().toLowerCase()
 
+  const availableCuisines = React.useMemo(() => {
+    const set = new Set(recipes.map((r) => r.cuisine).filter(Boolean))
+    return Array.from(set).sort()
+  }, [recipes])
+
   const matchingRecipes = recipes.filter((recipe) => {
+    const ingredientNames = (recipe.ingredients || []).map((i) =>
+      typeof i === 'string' ? i : i.name,
+    )
     const matchesSearch =
       !searchTerm ||
-      [recipe.name, recipe.category, recipe.cuisine, ...recipe.ingredients]
+      [recipe.name, recipe.description, recipe.category, recipe.cuisine, ...ingredientNames]
+        .filter(Boolean)
         .join(' ')
         .toLowerCase()
         .includes(searchTerm)
+
     const matchesCategory =
       !filters.category ||
-      recipe.category === filters.category ||
-      recipe.categories?.includes(filters.category) ||
-      recipe.diets.includes(filters.category)
+      recipe.category?.toLowerCase() === filters.category.toLowerCase()
     const matchesCuisine = !filters.cuisine || recipe.cuisine === filters.cuisine
-    const matchesDiet = !filters.diet || recipe.diets.includes(filters.diet)
-    const matchesTime = !filters.maxTime || recipe.time <= Number(filters.maxTime)
+    const matchesDiet = !filters.diet || (recipe.diets || []).includes(filters.diet)
+    const matchesTime =
+      !filters.maxTime || (recipe.time != null && recipe.time <= Number(filters.maxTime))
     const matchesDifficulty = !filters.difficulty || recipe.difficulty === filters.difficulty
 
     return (
@@ -65,9 +81,14 @@ export default function TrendingRecipes({
   })
 
   const sortedRecipes = [...matchingRecipes].sort((first, second) => {
-    if (sortBy === 'time') return first.time - second.time
-    if (sortBy === 'newest') return first.added - second.added
-    return second.popularity - first.popularity
+    if (sortBy === 'name') return first.name.localeCompare(second.name)
+    if (sortBy === 'time') {
+      const a = first.time ?? Number.MAX_SAFE_INTEGER
+      const b = second.time ?? Number.MAX_SAFE_INTEGER
+      return a - b
+    }
+    if (sortBy === 'newest') return (second.added || 0) - (first.added || 0)
+    return (second.popularity || 0) - (first.popularity || 0)
   })
 
   const activeFilters = Object.entries(filters).filter(([, value]) => value)
@@ -76,14 +97,27 @@ export default function TrendingRecipes({
   return (
     <section className="trending-section" id="trending">
       <div className="trending-inner">
-        <div className="section-heading recipe-finder-heading">
-          <div>
-            <p className="section-eyebrow">YOUR NEXT FAVORITE MEAL</p>
-            <h2>Find your next recipe</h2>
-          </div>
-        </div>
+        <CategoryBar
+          categories={categories}
+          selectedCategory={filters.category}
+          onSelectCategory={(category) => onFilterChange('category', category)}
+        />
 
-        <FilterPanel filters={filters} onChange={onFilterChange} onApply={onApplyFilters}>
+        {!hideHeading && (
+          <div className="section-heading recipe-finder-heading">
+            <div>
+              <p className="section-eyebrow">YOUR NEXT FAVORITE MEAL</p>
+              <h2>Explore Recipes</h2>
+            </div>
+          </div>
+        )}
+
+        <FilterPanel
+          filters={filters}
+          onChange={onFilterChange}
+          onApply={onApplyFilters}
+          availableCuisines={availableCuisines}
+        >
           <SearchBar
             query={query}
             onQueryChange={onQueryChange}
@@ -111,9 +145,7 @@ export default function TrendingRecipes({
                   <span>
                     {filterLabels[key]}: {getFilterValueLabel(key, value)}
                   </span>
-                  <span className="active-filter-remove" aria-hidden="true">
-                    ×
-                  </span>
+                  <CloseIcon className="active-filter-remove-icon" />
                 </button>
               ))}
             </div>
@@ -126,9 +158,15 @@ export default function TrendingRecipes({
         <div className="results-toolbar">
           <div className="results-summary" aria-live="polite" aria-atomic="true">
             <p>
-              <strong>{sortedRecipes.length}</strong>{' '}
-              {sortedRecipes.length === 1 ? 'recipe' : 'recipes'} found
-              {searchTerm && <span> for “{query.trim()}”</span>}
+              {loading ? (
+                <span>Loading recipes...</span>
+              ) : (
+                <>
+                  <strong>{sortedRecipes.length}</strong>{' '}
+                  {sortedRecipes.length === 1 ? 'recipe' : 'recipes'} found
+                  {searchTerm && <span> for “{query.trim()}”</span>}
+                </>
+              )}
             </p>
           </div>
           <label className="sort-control">
@@ -139,16 +177,39 @@ export default function TrendingRecipes({
               onChange={(event) => setSortBy(event.target.value)}
             >
               <option value="popular">Most popular</option>
+              <option value="name">Name (A–Z)</option>
               <option value="time">Quickest</option>
               <option value="newest">Recently added</option>
             </select>
           </label>
         </div>
 
-        {sortedRecipes.length > 0 ? (
+        {error && (
+          <p className="api-notice" role="status">
+            {error}
+          </p>
+        )}
+
+        {loading ? (
+          <div className="recipe-grid" aria-busy="true">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div className="recipe-card-skeleton" key={idx}>
+                <div className="skeleton-image" />
+                <div className="skeleton-line short" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line medium" />
+              </div>
+            ))}
+          </div>
+        ) : sortedRecipes.length > 0 ? (
           <div className="recipe-grid">
             {sortedRecipes.map((recipe) => (
-              <RecipeCard key={recipe.id} {...recipe} />
+              <RecipeCard
+                key={recipe.id}
+                recipe={recipe}
+                isFavorite={favoriteIds.has(recipe.id)}
+                onToggleFavorite={onToggleFavorite}
+              />
             ))}
           </div>
         ) : (
