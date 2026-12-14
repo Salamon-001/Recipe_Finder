@@ -123,7 +123,6 @@ export default function FilterPanel({
       if (!event.matches) setMobileOpen(false)
     }
 
-    setIsMobile(mediaQuery.matches)
     mediaQuery.addEventListener('change', handleViewportChange)
     return () => mediaQuery.removeEventListener('change', handleViewportChange)
   }, [])
@@ -131,6 +130,7 @@ export default function FilterPanel({
   React.useEffect(() => {
     if (!mobileOpen) return undefined
 
+    const triggerElement = triggerRef.current
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     closeButtonRef.current?.focus()
@@ -163,7 +163,7 @@ export default function FilterPanel({
     return () => {
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleKeyDown)
-      triggerRef.current?.focus()
+      triggerElement?.focus()
     }
   }, [mobileOpen])
 
