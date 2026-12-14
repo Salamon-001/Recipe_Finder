@@ -1825,6 +1825,28 @@ img {
   outline: 0;
 }
 
+.review-field input[aria-invalid='true'],
+.review-field textarea[aria-invalid='true'] {
+  border-color: #a82b24;
+}
+
+.review-field-error {
+  color: #a82b24;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.review-success {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #b7d9bb;
+  border-radius: 10px;
+  background: var(--green-soft);
+  color: var(--green-hover);
+  font-size: 13px;
+}
+
 .star-selector {
   display: inline-flex;
   align-items: center;
@@ -1861,6 +1883,11 @@ img {
 
 .review-form .primary-button {
   justify-self: start;
+}
+
+.review-form .primary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .review-list {
