@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useFavorites } from '../context/FavoritesContext.jsx'
 import { CloseIcon, LeafIcon, MenuIcon, SearchIcon } from './Icons.jsx'
 
 const navigation = [
@@ -9,8 +10,9 @@ const navigation = [
   { label: 'About', to: '/about' },
 ]
 
-export default function Header({ query, onQueryChange, favoritesCount = 0 }) {
+export default function Header({ query, onQueryChange }) {
   const [menuOpen, setMenuOpen] = React.useState(false)
+  const { favorites } = useFavorites()
   const navigate = useNavigate()
 
   React.useEffect(() => {
@@ -50,9 +52,9 @@ export default function Header({ query, onQueryChange, favoritesCount = 0 }) {
               onClick={() => setMenuOpen(false)}
             >
               <span>{label}</span>
-              {to === '/favorites' && favoritesCount > 0 && (
-                <span className="nav-badge" aria-label={`${favoritesCount} saved`}>
-                  {favoritesCount}
+              {to === '/favorites' && favorites.length > 0 && (
+                <span className="nav-badge" aria-label={`${favorites.length} saved`}>
+                  {favorites.length}
                 </span>
               )}
             </NavLink>

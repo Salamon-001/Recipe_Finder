@@ -13,7 +13,6 @@ import RecipeDetailPage from './pages/RecipeDetailPage.jsx'
 import RecipesPage from './pages/RecipesPage.jsx'
 import { DEFAULT_CATEGORIES, fetchCategories, fetchMeals } from './services/mealApi.js'
 
-const FAVORITES_STORAGE_KEY = 'tastyfood_favorites_v1'
 const RECENT_STORAGE_KEY = 'tastyfood_recent_v1'
 
 function ScrollToTop() {
@@ -35,13 +34,7 @@ export default function App() {
   const [recipes, setRecipes] = React.useState(fallbackRecipes)
   const [loading, setLoading] = React.useState(true)
   const [apiError, setApiError] = React.useState('')
-  const [favorites, setFavorites] = useLocalStorage(FAVORITES_STORAGE_KEY, [])
   const [recentlyViewed, setRecentlyViewed] = useLocalStorage(RECENT_STORAGE_KEY, [])
-
-  const favoriteIds = React.useMemo(
-    () => new Set(favorites.map((item) => item.id)),
-    [favorites],
-  )
 
   React.useEffect(() => {
     let cancelled = false
@@ -106,17 +99,6 @@ export default function App() {
     clearFilters()
   }
 
-  function toggleFavorite(recipe) {
-    if (!recipe || !recipe.id) return
-    setFavorites((current) => {
-      const exists = current.some((item) => item.id === recipe.id)
-      if (exists) {
-        return current.filter((item) => item.id !== recipe.id)
-      }
-      return [recipe, ...current]
-    })
-  }
-
   const recordRecentlyViewed = React.useCallback((recipe) => {
     if (!recipe || !recipe.id) return
     setRecentlyViewed((current) => {
@@ -138,14 +120,12 @@ export default function App() {
     onApplyFilters: applyFilters,
     onResetFilters: clearFilters,
     onClearAll: clearAll,
-    favoriteIds,
-    onToggleFavorite: toggleFavorite,
   }
 
   return (
     <div className="app-shell">
       <ScrollToTop />
-      <Header query={query} onQueryChange={setQuery} favoritesCount={favorites.length} />
+      <Header query={query} onQueryChange={setQuery} />
       <main className="site-main">
         <Routes>
           <Route
@@ -153,24 +133,12 @@ export default function App() {
             element={<HomePage {...catalogProps} recentlyViewed={recentlyViewed} />}
           />
           <Route path="/recipes" element={<RecipesPage {...catalogProps} />} />
-          <Route
-            path="/favorites"
-            element={
-              <FavoritesPage
-                favorites={favorites}
-                favoriteIds={favoriteIds}
-                onToggleFavorite={toggleFavorite}
-              />
-            }
-          />
+          <Route path="/favorites" element={<FavoritesPage />} />
           <Route
             path="/recipes/:id"
             element={
               <RecipeDetailPage
                 recipes={recipes}
-                favorites={favorites}
-                favoriteIds={favoriteIds}
-                onToggleFavorite={toggleFavorite}
                 onViewRecipe={recordRecentlyViewed}
               />
             }

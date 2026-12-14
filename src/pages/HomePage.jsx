@@ -16,8 +16,6 @@ export default function HomePage({
   onApplyFilters,
   onResetFilters,
   onClearAll,
-  favoriteIds,
-  onToggleFavorite,
   recentlyViewed = [],
 }) {
   function scrollToCatalog() {
@@ -50,8 +48,6 @@ export default function HomePage({
         onApplyFilters={onApplyFilters}
         onResetFilters={onResetFilters}
         onClearAll={onClearAll}
-        favoriteIds={favoriteIds}
-        onToggleFavorite={onToggleFavorite}
       />
 
       {recentlyViewed.length > 0 && (
@@ -68,8 +64,6 @@ export default function HomePage({
                 <RecipeCard
                   key={recipe.id}
                   recipe={recipe}
-                  isFavorite={favoriteIds.has(recipe.id)}
-                  onToggleFavorite={onToggleFavorite}
                 />
               ))}
             </div>

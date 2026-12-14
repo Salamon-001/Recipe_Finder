@@ -39,8 +39,6 @@ export default function TrendingRecipes({
   onApplyFilters,
   onResetFilters,
   onClearAll,
-  favoriteIds,
-  onToggleFavorite,
   hideHeading = false,
 }) {
   const [sortBy, setSortBy] = React.useState('popular')
@@ -225,8 +223,6 @@ export default function TrendingRecipes({
               <RecipeCard
                 key={recipe.id}
                 recipe={recipe}
-                isFavorite={favoriteIds.has(recipe.id)}
-                onToggleFavorite={onToggleFavorite}
               />
             ))}
           </div>

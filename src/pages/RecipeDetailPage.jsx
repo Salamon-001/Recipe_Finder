@@ -11,6 +11,7 @@ import {
   StarIcon,
 } from '../components/Icons.jsx'
 import RecipeCard from '../components/RecipeCard.jsx'
+import { useFavorites } from '../context/FavoritesContext.jsx'
 import { recipes as fallbackRecipes } from '../data/recipes.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { fetchMealById, formatScaledAmount } from '../services/mealApi.js'
@@ -46,11 +47,9 @@ const REVIEWS_STORAGE_KEY = 'tastyfood_reviews_v1'
 
 export default function RecipeDetailPage({
   recipes,
-  favorites,
-  favoriteIds,
-  onToggleFavorite,
   onViewRecipe,
 }) {
+  const { favorites, favoriteIds, toggleFavorite } = useFavorites()
   const { id } = useParams()
   const cachedRecipe =
     recipes.find((item) => item.id === id) ||
@@ -289,7 +288,7 @@ export default function RecipeDetailPage({
                 className={`save-recipe-button${isFavorite ? ' is-saved' : ''}`}
                 type="button"
                 aria-pressed={isFavorite}
-                onClick={() => onToggleFavorite(recipe)}
+                onClick={() => toggleFavorite(recipe)}
               >
                 <HeartIcon filled={isFavorite} />
                 <span>{isFavorite ? 'Saved to favorites' : 'Save recipe'}</span>
@@ -539,8 +538,6 @@ export default function RecipeDetailPage({
                 <RecipeCard
                   key={rel.id}
                   recipe={rel}
-                  isFavorite={favoriteIds.has(rel.id)}
-                  onToggleFavorite={onToggleFavorite}
                 />
               ))}
             </div>

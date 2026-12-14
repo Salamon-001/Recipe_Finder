@@ -1,9 +1,11 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { useFavorites } from '../context/FavoritesContext.jsx'
 import { ClockIcon, HeartIcon, StarIcon } from './Icons.jsx'
 
-export default function RecipeCard({ recipe, isFavorite, onToggleFavorite }) {
+export default function RecipeCard({ recipe }) {
   const [imgError, setImgError] = React.useState(false)
+  const { favoriteIds, toggleFavorite } = useFavorites()
   const {
     id,
     name,
@@ -16,6 +18,7 @@ export default function RecipeCard({ recipe, isFavorite, onToggleFavorite }) {
     difficulty,
     rating,
   } = recipe
+  const isFavorite = favoriteIds.has(id)
 
   const primaryDiet = diets.find(
     (diet) => diet.toLowerCase() !== (category || '').toLowerCase(),
@@ -50,7 +53,7 @@ export default function RecipeCard({ recipe, isFavorite, onToggleFavorite }) {
           type="button"
           aria-pressed={isFavorite}
           aria-label={isFavorite ? `Remove ${name} from favorites` : `Save ${name} to favorites`}
-          onClick={() => onToggleFavorite(recipe)}
+          onClick={() => toggleFavorite(recipe)}
         >
           <HeartIcon filled={isFavorite} />
         </button>

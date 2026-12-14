@@ -2,8 +2,10 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { HeartIcon } from '../components/Icons.jsx'
 import RecipeCard from '../components/RecipeCard.jsx'
+import { useFavorites } from '../context/FavoritesContext.jsx'
 
-export default function FavoritesPage({ favorites, favoriteIds, onToggleFavorite }) {
+export default function FavoritesPage() {
+  const { favorites } = useFavorites()
   return (
     <div className="favorites-page">
       <section className="page-banner">
@@ -26,8 +28,6 @@ export default function FavoritesPage({ favorites, favoriteIds, onToggleFavorite
                 <RecipeCard
                   key={recipe.id}
                   recipe={recipe}
-                  isFavorite={favoriteIds.has(recipe.id)}
-                  onToggleFavorite={onToggleFavorite}
                 />
               ))}
             </div>

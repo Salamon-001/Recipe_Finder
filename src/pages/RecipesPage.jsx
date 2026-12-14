@@ -14,8 +14,6 @@ export default function RecipesPage({
   onApplyFilters,
   onResetFilters,
   onClearAll,
-  favoriteIds,
-  onToggleFavorite,
 }) {
   return (
     <div className="recipes-page">
@@ -44,8 +42,6 @@ export default function RecipesPage({
         onApplyFilters={onApplyFilters}
         onResetFilters={onResetFilters}
         onClearAll={onClearAll}
-        favoriteIds={favoriteIds}
-        onToggleFavorite={onToggleFavorite}
         hideHeading
       />
     </div>
