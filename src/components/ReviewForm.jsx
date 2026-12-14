@@ -91,9 +91,10 @@ function AuthorField() {
   const { author, setAuthor, touched, setTouched, errors, setSuccess } = useReviewForm()
 
   return (
-    <label className="review-field">
-      <span>Your name (optional)</span>
+    <div className="review-field">
+      <label htmlFor="review-author">Your name (optional)</label>
       <input
+        id="review-author"
         type="text"
         placeholder="Guest"
         aria-invalid={Boolean(errors.author && touched.author)}
@@ -110,7 +111,7 @@ function AuthorField() {
           {errors.author}
         </span>
       )}
-    </label>
+    </div>
   )
 }
 
@@ -142,9 +143,10 @@ function CommentField() {
   const { comment, setComment, touched, setTouched, errors, setSuccess } = useReviewForm()
 
   return (
-    <label className="review-field">
-      <span>Your review</span>
+    <div className="review-field">
+      <label htmlFor="review-comment">Your review</label>
       <textarea
+        id="review-comment"
         rows={3}
         placeholder="Share how this dish turned out or any tips..."
         value={comment}
@@ -162,7 +164,7 @@ function CommentField() {
           {errors.comment}
         </span>
       )}
-    </label>
+    </div>
   )
 }
 
