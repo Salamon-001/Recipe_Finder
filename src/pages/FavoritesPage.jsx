@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { HeartIcon } from '../components/Icons.jsx'
 import RecipeCard from '../components/RecipeCard.jsx'

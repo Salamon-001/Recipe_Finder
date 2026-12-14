@@ -1,4 +1,3 @@
-import React from 'react'
 import TrendingRecipes from '../components/TrendingRecipes.jsx'
 
 export default function RecipesPage({

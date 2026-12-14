@@ -1,4 +1,3 @@
-import React from 'react'
 
 export default function CategoryBar({ categories, selectedCategory, onSelectCategory }) {
   const allCategories = ['All', ...categories]

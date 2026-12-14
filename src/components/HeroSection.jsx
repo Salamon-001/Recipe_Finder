@@ -1,4 +1,3 @@
-import React from 'react'
 import PopularCategories from './PopularCategories.jsx'
 import SearchBar from './SearchBar.jsx'
 
