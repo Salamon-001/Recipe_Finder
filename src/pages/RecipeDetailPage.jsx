@@ -11,6 +11,7 @@ import {
   StarIcon,
 } from '../components/Icons.jsx'
 import RecipeCard from '../components/RecipeCard.jsx'
+import ReviewForm from '../components/ReviewForm.jsx'
 import { useFavorites } from '../context/FavoritesContext.jsx'
 import { recipes as fallbackRecipes } from '../data/recipes.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
@@ -44,31 +45,6 @@ function getRelatedRecipes(currentRecipe, allRecipes) {
 }
 
 const REVIEWS_STORAGE_KEY = 'tastyfood_reviews_v1'
-const REVIEW_MIN_LENGTH = 10
-const REVIEW_MAX_LENGTH = 500
-const REVIEW_AUTHOR_MAX_LENGTH = 40
-
-function validateReview(author, comment) {
-  const errors = {}
-  const trimmedAuthor = author.trim()
-  const trimmedComment = comment.trim()
-
-  if (trimmedAuthor && trimmedAuthor.length < 2) {
-    errors.author = 'Enter at least 2 characters, or leave this field blank to post as Guest.'
-  } else if (trimmedAuthor.length > REVIEW_AUTHOR_MAX_LENGTH) {
-    errors.author = `Your name must be ${REVIEW_AUTHOR_MAX_LENGTH} characters or fewer.`
-  }
-
-  if (!trimmedComment) {
-    errors.comment = 'Write a review before submitting.'
-  } else if (trimmedComment.length < REVIEW_MIN_LENGTH) {
-    errors.comment = `Your review must be at least ${REVIEW_MIN_LENGTH} characters.`
-  } else if (trimmedComment.length > REVIEW_MAX_LENGTH) {
-    errors.comment = `Your review must be ${REVIEW_MAX_LENGTH} characters or fewer.`
-  }
-
-  return errors
-}
 
 export default function RecipeDetailPage({
   recipes,
@@ -90,15 +66,8 @@ export default function RecipeDetailPage({
   const [servings, setServings] = React.useState(cachedRecipe?.servings || 4)
   const [completedSteps, setCompletedSteps] = React.useState(() => new Set())
   const [allReviews, setAllReviews] = useLocalStorage(REVIEWS_STORAGE_KEY, {})
-  const [reviewAuthor, setReviewAuthor] = React.useState('')
-  const [reviewRating, setReviewRating] = React.useState(5)
-  const [reviewComment, setReviewComment] = React.useState('')
-  const [reviewTouched, setReviewTouched] = React.useState({ author: false, comment: false })
-  const [reviewSuccess, setReviewSuccess] = React.useState('')
 
   const reviews = Array.isArray(allReviews?.[id]) ? allReviews[id] : []
-  const reviewErrors = validateReview(reviewAuthor, reviewComment)
-  const isReviewValid = Object.keys(reviewErrors).length === 0
 
   React.useEffect(() => {
     setImgError(false)
@@ -204,26 +173,14 @@ export default function RecipeDetailPage({
       ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
       : recipe.rating
 
-  function handleReviewSubmit(event) {
-    event.preventDefault()
-    const errors = validateReview(reviewAuthor, reviewComment)
-    setReviewTouched({ author: true, comment: true })
-    if (Object.keys(errors).length > 0) return
-
+  function handleReviewSubmit(reviewInput) {
     const newReview = {
       id: `${Date.now()}`,
-      author: reviewAuthor.trim() || 'Guest',
-      rating: reviewRating,
-      comment: reviewComment.trim(),
+      ...reviewInput,
       createdAt: new Date().toLocaleDateString(),
     }
     const nextReviews = [newReview, ...reviews]
     setAllReviews((prev) => ({ ...(prev || {}), [recipe.id]: nextReviews }))
-    setReviewAuthor('')
-    setReviewRating(5)
-    setReviewComment('')
-    setReviewTouched({ author: false, comment: false })
-    setReviewSuccess('Your review was saved.')
   }
 
   function toggleStep(index) {
@@ -492,84 +449,16 @@ export default function RecipeDetailPage({
             </div>
           </div>
 
-          <form className="review-form" noValidate onSubmit={handleReviewSubmit}>
+          <ReviewForm key={recipe.id} onSubmitReview={handleReviewSubmit}>
             <div className="review-form-row">
-              <label className="review-field">
-                <span>Your name (optional)</span>
-                <input
-                  type="text"
-                  placeholder="Guest"
-                  aria-invalid={Boolean(reviewErrors.author && reviewTouched.author)}
-                  aria-describedby={
-                    reviewErrors.author && reviewTouched.author ? 'review-author-error' : undefined
-                  }
-                  value={reviewAuthor}
-                  onBlur={() => setReviewTouched((current) => ({ ...current, author: true }))}
-                  onChange={(e) => {
-                    setReviewAuthor(e.target.value)
-                    setReviewSuccess('')
-                  }}
-                />
-                {reviewErrors.author && reviewTouched.author && (
-                  <span className="review-field-error" id="review-author-error">
-                    {reviewErrors.author}
-                  </span>
-                )}
-              </label>
-
-              <div className="review-field">
-                <span>Rating</span>
-                <div className="star-selector" role="group" aria-label="Select star rating">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      className={`star-button${star <= reviewRating ? ' active' : ''}`}
-                      aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
-                      aria-pressed={star <= reviewRating}
-                      onClick={() => setReviewRating(star)}
-                    >
-                      <StarIcon />
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <ReviewForm.Author />
+              <ReviewForm.Rating />
             </div>
 
-            <label className="review-field">
-              <span>Your review</span>
-              <textarea
-                rows={3}
-                placeholder="Share how this dish turned out or any tips..."
-                value={reviewComment}
-                aria-required="true"
-                aria-invalid={Boolean(reviewErrors.comment && reviewTouched.comment)}
-                aria-describedby={
-                  reviewErrors.comment && reviewTouched.comment ? 'review-comment-error' : undefined
-                }
-                onBlur={() => setReviewTouched((current) => ({ ...current, comment: true }))}
-                onChange={(e) => {
-                  setReviewComment(e.target.value)
-                  setReviewSuccess('')
-                }}
-              />
-              {reviewErrors.comment && reviewTouched.comment && (
-                <span className="review-field-error" id="review-comment-error">
-                  {reviewErrors.comment}
-                </span>
-              )}
-            </label>
-
-            {reviewSuccess && (
-              <p className="review-success" role="status" aria-live="polite">
-                {reviewSuccess}
-              </p>
-            )}
-
-            <button className="primary-button" type="submit" disabled={!isReviewValid}>
-              Post Review
-            </button>
-          </form>
+            <ReviewForm.Comment />
+            <ReviewForm.Success />
+            <ReviewForm.Submit />
+          </ReviewForm>
 
           {reviews.length > 0 && (
             <ul className="review-list">
