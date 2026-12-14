@@ -105,7 +105,7 @@ export default function App() {
       const filtered = current.filter((item) => item.id !== recipe.id)
       return [recipe, ...filtered].slice(0, 4)
     })
-  }, [])
+  }, [setRecentlyViewed])
 
   const catalogProps = {
     recipes,

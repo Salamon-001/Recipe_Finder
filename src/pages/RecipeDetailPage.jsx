@@ -46,12 +46,17 @@ function getRelatedRecipes(currentRecipe, allRecipes) {
 
 const REVIEWS_STORAGE_KEY = 'tastyfood_reviews_v1'
 
-export default function RecipeDetailPage({
+export default function RecipeDetailPage(props) {
+  const { id } = useParams()
+  return <RecipeDetailContent key={id} id={id} {...props} />
+}
+
+function RecipeDetailContent({
   recipes,
   onViewRecipe,
+  id,
 }) {
   const { favorites, favoriteIds, toggleFavorite } = useFavorites()
-  const { id } = useParams()
   const cachedRecipe =
     recipes.find((item) => item.id === id) ||
     favorites.find((item) => item.id === id) ||
@@ -70,9 +75,6 @@ export default function RecipeDetailPage({
   const reviews = Array.isArray(allReviews?.[id]) ? allReviews[id] : []
 
   React.useEffect(() => {
-    setImgError(false)
-    setCompletedSteps(new Set())
-
     const initial =
       recipes.find((item) => item.id === id) ||
       favorites.find((item) => item.id === id) ||
@@ -80,17 +82,10 @@ export default function RecipeDetailPage({
       null
 
     if (initial?.isFullDetail) {
-      setRecipe(initial)
-      setServings(initial.servings || 4)
-      setDetailError('')
-      setLoading(false)
       return undefined
     }
 
     let cancelled = false
-    setDetailError('')
-    setLoading(true)
-    setRecipe(initial)
 
     fetchMealById(id)
       .then((fetched) => {
@@ -117,7 +112,7 @@ export default function RecipeDetailPage({
     if (recipe?.id && onViewRecipe) {
       onViewRecipe(recipe)
     }
-  }, [recipe?.id, onViewRecipe])
+  }, [recipe, onViewRecipe])
 
   if (loading && !recipe) {
     return (
