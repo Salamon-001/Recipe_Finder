@@ -203,7 +203,7 @@ export default function TrendingRecipes({
         )}
 
         {loading ? (
-          <div className="recipe-grid" aria-busy="true">
+        <div className="recipe-grid" aria-busy="true" aria-label="Loading recipes">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div className="recipe-card-skeleton" key={idx}>
                 <div className="skeleton-image" />

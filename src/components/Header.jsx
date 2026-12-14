@@ -47,11 +47,12 @@ export default function Header({ query, onQueryChange, favoritesCount = 0 }) {
               to={to}
               end={to === '/'}
               className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+              aria-current={({ isActive }) => (isActive ? 'page' : undefined)}
               onClick={() => setMenuOpen(false)}
             >
               <span>{label}</span>
               {to === '/favorites' && favoritesCount > 0 && (
-                <span className="nav-badge" aria-label={`${favoritesCount} saved`}>
+                  <span className="nav-badge" aria-hidden="true">
                   {favoritesCount}
                 </span>
               )}
@@ -61,7 +62,7 @@ export default function Header({ query, onQueryChange, favoritesCount = 0 }) {
 
         <div className="header-actions">
           <form className="header-search" role="search" onSubmit={handleHeaderSearch}>
-            <SearchIcon />
+            <SearchIcon aria-hidden="true" />
             <input
               type="search"
               placeholder="Search recipes..."

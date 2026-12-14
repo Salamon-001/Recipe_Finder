@@ -19,7 +19,7 @@ export default function SearchBar({
         onSearch(query)
       }}
     >
-      <SearchIcon className="hero-search-icon" />
+      <SearchIcon className="hero-search-icon" aria-hidden="true" />
       <input
         type="search"
         placeholder={placeholder}

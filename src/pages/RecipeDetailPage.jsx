@@ -268,6 +268,7 @@ export default function RecipeDetailPage({
                   href={recipe.youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Watch this recipe on YouTube (opens in a new tab)"
                 >
                   <PlayIcon />
                   <span>Watch on YouTube</span>
@@ -282,7 +283,7 @@ export default function RecipeDetailPage({
                   <p className="servings-reference">Original recipe: {baseServings} servings</p>
                 </div>
 
-                <div className="serving-calculator" aria-label="Serving calculator">
+                <div className="serving-calculator" role="group" aria-label="Serving calculator">
                   <span className="serving-label">Servings</span>
                   <div className="serving-controls">
                     <button
@@ -429,11 +430,15 @@ export default function RecipeDetailPage({
           </div>
 
           <form className="review-form" onSubmit={handleReviewSubmit}>
+            <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" key={reviews.length}>
+              {reviews.length > 0 ? 'Review posted successfully.' : ''}
+            </p>
             <div className="review-form-row">
               <label className="review-field">
                 <span>Your name</span>
                 <input
                   type="text"
+                  autoComplete="name"
                   placeholder="Guest"
                   value={reviewAuthor}
                   onChange={(e) => setReviewAuthor(e.target.value)}

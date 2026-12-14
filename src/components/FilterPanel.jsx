@@ -144,7 +144,7 @@ export default function FilterPanel({
 
       if (event.key !== 'Tab') return
       const focusableElements = sheetRef.current?.querySelectorAll(
-        'button:not([disabled]), select:not([disabled])',
+        'button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
       )
       if (!focusableElements?.length) return
 

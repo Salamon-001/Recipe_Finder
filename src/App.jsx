@@ -17,10 +17,23 @@ const FAVORITES_STORAGE_KEY = 'tastyfood_favorites_v1'
 const RECENT_STORAGE_KEY = 'tastyfood_recent_v1'
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
 
   React.useEffect(() => {
     window.scrollTo(0, 0)
+  }, [pathname])
+
+  React.useEffect(() => {
+    const routeTitles = {
+      '/': 'Home',
+      '/recipes': 'Explore Recipes',
+      '/favorites': 'Favorite Recipes',
+      '/about': 'About',
+    }
+    const isRecipeDetail = /^\/recipes\/[^/]+$/.test(pathname)
+    const pageTitle = routeTitles[pathname] || (isRecipeDetail ? 'Recipe Details' : 'Page Not Found')
+    document.title = `${pageTitle} | TastyFood`
   }, [pathname])
 
   return null
@@ -131,8 +144,12 @@ export default function App() {
   return (
     <div className="app-shell">
       <ScrollToTop />
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Header query={query} onQueryChange={setQuery} favoritesCount={favorites.length} />
-      <main className="site-main">
+      <main className="site-main" id="main-content" tabIndex={-1}>
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" key={location.pathname}>
+          {location.pathname === '/' ? 'Home' : location.pathname.startsWith('/recipes/') ? 'Recipe details' : location.pathname.slice(1).replaceAll('-', ' ')} page loaded
+        </p>
         <Routes>
           <Route
             path="/"
