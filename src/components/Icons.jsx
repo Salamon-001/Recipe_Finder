@@ -9,7 +9,6 @@ export function SearchIcon(props) {
   )
 }
 
-
 export function FilterIcon(props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
@@ -20,6 +19,7 @@ export function FilterIcon(props) {
     </svg>
   )
 }
+
 export function LeafIcon(props) {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" {...props}>

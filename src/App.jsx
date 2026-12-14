@@ -39,6 +39,11 @@ function HomePage() {
           query={query}
           onQueryChange={setQuery}
           onSearch={showResults}
+          selectedCategory={filters.category}
+          onSelectCategory={(category) => {
+            updateFilter('category', category)
+            showResults()
+          }}
         />
         <TrendingRecipes
           query={query}

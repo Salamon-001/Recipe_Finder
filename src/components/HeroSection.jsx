@@ -2,7 +2,13 @@ import React from 'react'
 import PopularCategories from './PopularCategories.jsx'
 import SearchBar from './SearchBar.jsx'
 
-export default function HeroSection({ query, onQueryChange, onSearch }) {
+export default function HeroSection({
+  query,
+  onQueryChange,
+  onSearch,
+  selectedCategory,
+  onSelectCategory,
+}) {
   return (
     <section className="hero-section">
       <div className="hero-inner">
@@ -10,13 +16,18 @@ export default function HeroSection({ query, onQueryChange, onSearch }) {
           <h1>
             Delicious Recipes
             <br />
-            Made for <em>Real Life</em>
+            <span className="hero-title-line">
+              Made for <em>Real Life</em>
+            </span>
           </h1>
           <p>
             Discover easy, tasty and inspiring recipes for every mood, occasion and skill level.
           </p>
           <SearchBar query={query} onQueryChange={onQueryChange} onSearch={onSearch} />
-          <PopularCategories />
+          <PopularCategories
+            selectedCategory={selectedCategory}
+            onSelectCategory={onSelectCategory}
+          />
         </div>
 
         <div className="hero-photo-wrap">
