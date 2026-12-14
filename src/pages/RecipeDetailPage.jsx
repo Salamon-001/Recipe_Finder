@@ -41,11 +41,36 @@ function getRelatedRecipes(currentRecipe, allRecipes) {
     .map((entry) => entry.item)
 }
 
+const REVIEWS_STORAGE_KEY = 'tastyfood_reviews_v1'
+
+function loadRecipeReviews(recipeId) {
+  try {
+    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed?.[recipeId]) ? parsed[recipeId] : []
+  } catch {
+    return []
+  }
+}
+
+function saveRecipeReviews(recipeId, reviewsList) {
+  try {
+    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : {}
+    parsed[recipeId] = reviewsList
+    localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(parsed))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export default function RecipeDetailPage({
   recipes,
   favorites,
   favoriteIds,
   onToggleFavorite,
+  onViewRecipe,
 }) {
   const { id } = useParams()
   const cachedRecipe =
@@ -59,10 +84,15 @@ export default function RecipeDetailPage({
   const [imgError, setImgError] = React.useState(false)
   const [servings, setServings] = React.useState(cachedRecipe?.servings || 4)
   const [completedSteps, setCompletedSteps] = React.useState(() => new Set())
+  const [reviews, setReviews] = React.useState(() => loadRecipeReviews(id))
+  const [reviewAuthor, setReviewAuthor] = React.useState('')
+  const [reviewRating, setReviewRating] = React.useState(5)
+  const [reviewComment, setReviewComment] = React.useState('')
 
   React.useEffect(() => {
     setImgError(false)
     setCompletedSteps(new Set())
+    setReviews(loadRecipeReviews(id))
 
     const initial =
       recipes.find((item) => item.id === id) ||
@@ -99,6 +129,12 @@ export default function RecipeDetailPage({
     }
   }, [id, recipes, favorites])
 
+  React.useEffect(() => {
+    if (recipe?.id && onViewRecipe) {
+      onViewRecipe(recipe)
+    }
+  }, [recipe?.id, onViewRecipe])
+
   if (loading && !recipe) {
     return (
       <section className="recipe-detail">
@@ -130,6 +166,31 @@ export default function RecipeDetailPage({
   const totalSteps = instructions.length
   const progressPercent = totalSteps > 0 ? Math.round((completedCount / totalSteps) * 100) : 0
   const relatedRecipes = getRelatedRecipes(recipe, recipes.length > 0 ? recipes : fallbackRecipes)
+
+  const averageRating =
+    reviews.length > 0
+      ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+      : recipe.rating
+
+  function handleReviewSubmit(event) {
+    event.preventDefault()
+    const trimmedComment = reviewComment.trim()
+    if (!trimmedComment) return
+
+    const newReview = {
+      id: `${Date.now()}`,
+      author: reviewAuthor.trim() || 'Guest',
+      rating: reviewRating,
+      comment: trimmedComment,
+      createdAt: new Date().toLocaleDateString(),
+    }
+    const nextReviews = [newReview, ...reviews]
+    setReviews(nextReviews)
+    saveRecipeReviews(recipe.id, nextReviews)
+    setReviewAuthor('')
+    setReviewRating(5)
+    setReviewComment('')
+  }
 
   function toggleStep(index) {
     setCompletedSteps((current) => {
@@ -203,7 +264,10 @@ export default function RecipeDetailPage({
               <div className="stat-item">
                 <span className="stat-label">Rating</span>
                 <span className="stat-value stat-rating">
-                  <StarIcon /> {recipe.rating != null ? recipe.rating : '—'}
+                  <StarIcon />{' '}
+                  {averageRating != null
+                    ? `${averageRating}${reviews.length > 0 ? ` (${reviews.length})` : ''}`
+                    : '—'}
                 </span>
               </div>
             </div>
@@ -370,6 +434,83 @@ export default function RecipeDetailPage({
             <div className="instructions-empty">
               <p>Step-by-step instructions are not available for this recipe.</p>
             </div>
+          )}
+        </section>
+
+        <section className="recipe-reviews" aria-labelledby="reviews-heading">
+          <div className="reviews-header">
+            <div>
+              <h2 id="reviews-heading">Reviews &amp; Ratings</h2>
+              <p className="reviews-subtitle">
+                {reviews.length > 0
+                  ? `${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'} · Average ${averageRating} / 5`
+                  : 'Be the first to review this recipe.'}
+              </p>
+            </div>
+          </div>
+
+          <form className="review-form" onSubmit={handleReviewSubmit}>
+            <div className="review-form-row">
+              <label className="review-field">
+                <span>Your name</span>
+                <input
+                  type="text"
+                  placeholder="Guest"
+                  value={reviewAuthor}
+                  onChange={(e) => setReviewAuthor(e.target.value)}
+                />
+              </label>
+
+              <div className="review-field">
+                <span>Rating</span>
+                <div className="star-selector" role="group" aria-label="Select star rating">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      className={`star-button${star <= reviewRating ? ' active' : ''}`}
+                      aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
+                      aria-pressed={star <= reviewRating}
+                      onClick={() => setReviewRating(star)}
+                    >
+                      <StarIcon />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <label className="review-field">
+              <span>Your review</span>
+              <textarea
+                rows={3}
+                placeholder="Share how this dish turned out or any tips..."
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                required
+              />
+            </label>
+
+            <button className="primary-button" type="submit">
+              Post Review
+            </button>
+          </form>
+
+          {reviews.length > 0 && (
+            <ul className="review-list">
+              {reviews.map((rev) => (
+                <li className="review-card" key={rev.id}>
+                  <div className="review-card-top">
+                    <strong>{rev.author}</strong>
+                    <span className="review-stars" aria-label={`Rated ${rev.rating} out of 5`}>
+                      <StarIcon /> {rev.rating}.0
+                    </span>
+                  </div>
+                  <p>{rev.comment}</p>
+                  <span className="review-date">{rev.createdAt}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 

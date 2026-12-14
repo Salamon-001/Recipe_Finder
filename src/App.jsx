@@ -13,10 +13,11 @@ import RecipesPage from './pages/RecipesPage.jsx'
 import { DEFAULT_CATEGORIES, fetchCategories, fetchMeals } from './services/mealApi.js'
 
 const FAVORITES_STORAGE_KEY = 'tastyfood_favorites_v1'
+const RECENT_STORAGE_KEY = 'tastyfood_recent_v1'
 
-function loadStoredFavorites() {
+function loadStoredList(key) {
   try {
-    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY)
+    const raw = localStorage.getItem(key)
     if (!raw) return []
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed) ? parsed : []
@@ -42,7 +43,8 @@ export default function App() {
   const [recipes, setRecipes] = React.useState(fallbackRecipes)
   const [loading, setLoading] = React.useState(true)
   const [apiError, setApiError] = React.useState('')
-  const [favorites, setFavorites] = React.useState(loadStoredFavorites)
+  const [favorites, setFavorites] = React.useState(() => loadStoredList(FAVORITES_STORAGE_KEY))
+  const [recentlyViewed, setRecentlyViewed] = React.useState(() => loadStoredList(RECENT_STORAGE_KEY))
 
   const favoriteIds = React.useMemo(
     () => new Set(favorites.map((item) => item.id)),
@@ -56,6 +58,14 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [favorites])
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recentlyViewed))
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [recentlyViewed])
 
   React.useEffect(() => {
     let cancelled = false
@@ -120,6 +130,14 @@ export default function App() {
     })
   }
 
+  const recordRecentlyViewed = React.useCallback((recipe) => {
+    if (!recipe || !recipe.id) return
+    setRecentlyViewed((current) => {
+      const filtered = current.filter((item) => item.id !== recipe.id)
+      return [recipe, ...filtered].slice(0, 4)
+    })
+  }, [])
+
   const catalogProps = {
     recipes,
     categories,
@@ -142,7 +160,10 @@ export default function App() {
       <Header query={query} onQueryChange={setQuery} favoritesCount={favorites.length} />
       <main className="site-main">
         <Routes>
-          <Route path="/" element={<HomePage {...catalogProps} />} />
+          <Route
+            path="/"
+            element={<HomePage {...catalogProps} recentlyViewed={recentlyViewed} />}
+          />
           <Route path="/recipes" element={<RecipesPage {...catalogProps} />} />
           <Route
             path="/favorites"
@@ -162,6 +183,7 @@ export default function App() {
                 favorites={favorites}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={toggleFavorite}
+                onViewRecipe={recordRecentlyViewed}
               />
             }
           />

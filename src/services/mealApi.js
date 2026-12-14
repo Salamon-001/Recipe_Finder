@@ -100,6 +100,32 @@ function inferDiets(meal) {
   return diets
 }
 
+function extractCookingTime(rawInstructions) {
+  if (!rawInstructions || typeof rawInstructions !== 'string') return null
+  const text = rawInstructions.toLowerCase()
+  let totalMinutes = 0
+  const regex = /(\d+(?:\.\d+)?)(?:\s*[-–to]+\s*(\d+(?:\.\d+)?))?\s*(hours?|hrs?|minutes?|mins?)\b/gi
+  let match
+
+  while ((match = regex.exec(text)) !== null) {
+    const first = Number(match[1])
+    const second = match[2] ? Number(match[2]) : first
+    const avg = (first + second) / 2
+    const unit = match[3]
+    if (unit.startsWith('h')) {
+      // Skip overnight/chill-only long rests > 4 hours from active cooking time
+      if (avg <= 4) totalMinutes += avg * 60
+    } else {
+      totalMinutes += avg
+    }
+  }
+
+  if (totalMinutes > 0) {
+    return Math.max(5, Math.min(240, Math.round(totalMinutes)))
+  }
+  return null
+}
+
 export function normalizeMeal(meal, fallbackCategory = '') {
   const ingredients = extractIngredients(meal)
   const instructions = parseInstructions(meal.strInstructions)
@@ -107,6 +133,7 @@ export function normalizeMeal(meal, fallbackCategory = '') {
   const diets = inferDiets(meal)
   const youtubeUrl =
     meal.strYoutube && meal.strYoutube.startsWith('http') ? meal.strYoutube.trim() : ''
+  const extractedTime = extractCookingTime(meal.strInstructions)
 
   return {
     id: String(meal.idMeal),
@@ -119,7 +146,7 @@ export function normalizeMeal(meal, fallbackCategory = '') {
     category,
     cuisine: meal.strArea || '',
     diets,
-    time: null,
+    time: extractedTime,
     servings: 4,
     difficulty: ingredients.length > 0 ? (ingredients.length <= 7 ? 'Easy' : 'Medium') : '',
     rating: null,

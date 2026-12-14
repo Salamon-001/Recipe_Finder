@@ -11,6 +11,7 @@ const filterLabels = {
   diet: 'Diet',
   maxTime: 'Cooking time',
   difficulty: 'Difficulty',
+  ingredients: 'In fridge',
 }
 
 const timeLabels = {
@@ -70,13 +71,24 @@ export default function TrendingRecipes({
       !filters.maxTime || (recipe.time != null && recipe.time <= Number(filters.maxTime))
     const matchesDifficulty = !filters.difficulty || recipe.difficulty === filters.difficulty
 
+    const fridgeTokens = (filters.ingredients || '')
+      .split(',')
+      .map((token) => token.trim().toLowerCase())
+      .filter(Boolean)
+    const matchesFridge =
+      fridgeTokens.length === 0 ||
+      fridgeTokens.every((token) =>
+        ingredientNames.some((ing) => ing.toLowerCase().includes(token)),
+      )
+
     return (
       matchesSearch &&
       matchesCategory &&
       matchesCuisine &&
       matchesDiet &&
       matchesTime &&
-      matchesDifficulty
+      matchesDifficulty &&
+      matchesFridge
     )
   })
 

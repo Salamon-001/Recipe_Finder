@@ -8,6 +8,7 @@ export const initialFilters = {
   diet: '',
   maxTime: '',
   difficulty: '',
+  ingredients: '',
 }
 
 const advancedControls = [
@@ -79,6 +80,17 @@ function FilterFields({ filters, onChange, availableCuisines }) {
           </label>
         )
       })}
+      <label className="filter-control filter-control-wide">
+        <span>In your fridge</span>
+        <input
+          type="text"
+          className={filters.ingredients ? 'has-value' : ''}
+          placeholder="e.g. chicken, garlic"
+          aria-label="Filter by ingredients in your fridge"
+          value={filters.ingredients || ''}
+          onChange={(event) => onChange('ingredients', event.target.value)}
+        />
+      </label>
     </div>
   )
 }
@@ -100,8 +112,8 @@ export default function FilterPanel({
   const closeButtonRef = React.useRef(null)
   const sheetRef = React.useRef(null)
 
-  const activeAdvancedCount = ['cuisine', 'diet', 'maxTime', 'difficulty'].filter(
-    (key) => Boolean(filters[key]),
+  const activeAdvancedCount = ['cuisine', 'diet', 'maxTime', 'difficulty', 'ingredients'].filter(
+    (key) => Boolean(filters[key]?.trim?.() || filters[key]),
   ).length
 
   React.useEffect(() => {

@@ -737,7 +737,8 @@ img {
 }
 
 .sort-control select,
-.filter-control select {
+.filter-control select,
+.filter-control input {
   min-width: 0;
   min-height: 40px;
   padding: 0 12px;
@@ -747,11 +748,40 @@ img {
   background-color: #fff;
   color: var(--ink);
   font-size: 13px;
-  cursor: pointer;
   transition:
     border-color 150ms ease,
     background-color 150ms ease,
     box-shadow 150ms ease;
+}
+
+.filter-control select {
+  cursor: pointer;
+}
+
+.filter-control input {
+  width: 100%;
+  height: 42px;
+}
+
+.filter-control input.has-value,
+.filter-control select.has-value {
+  border-color: var(--green-border);
+  background-color: var(--green-soft);
+  color: var(--green-hover);
+  font-weight: 600;
+}
+
+.filter-control input:focus-visible,
+.sort-control select:focus-visible,
+.filter-control select:focus-visible {
+  border-color: var(--green-border);
+  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  outline: 0;
+}
+
+.recently-viewed-section {
+  padding: 0 24px 72px;
+  background: var(--surface);
 }
 
 .filter-control select {
@@ -1699,6 +1729,164 @@ img {
 
 .instructions-empty p {
   margin: 0;
+}
+
+/* Reviews & Ratings */
+.recipe-reviews {
+  margin-top: 48px;
+  padding-top: 36px;
+  border-top: 1px solid var(--border);
+}
+
+.reviews-header {
+  margin-bottom: 18px;
+}
+
+.recipe-reviews h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 26px;
+}
+
+.reviews-subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.review-form {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  padding: 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-alt);
+}
+
+.review-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: end;
+}
+
+.review-field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.review-field input,
+.review-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #dfd9ce;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.review-field input:focus-visible,
+.review-field textarea:focus-visible {
+  border-color: var(--green-border);
+  box-shadow: 0 0 0 3px rgb(51 140 70 / 12%);
+  outline: 0;
+}
+
+.star-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+}
+
+.star-button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #d4cfc4;
+  cursor: pointer;
+  transition: transform 120ms ease, color 120ms ease;
+}
+
+.star-button.active {
+  color: #d99b26;
+}
+
+.star-button:hover {
+  transform: scale(1.1);
+}
+
+.star-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.review-form .primary-button {
+  justify-self: start;
+}
+
+.review-list {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.review-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #8a6416;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.review-stars svg {
+  width: 14px;
+  height: 14px;
+  color: #d99b26;
+}
+
+.review-card p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.review-date {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .related-recipes {
