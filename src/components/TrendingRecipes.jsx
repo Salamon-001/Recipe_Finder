@@ -28,6 +28,7 @@ function getFilterValueLabel(key, value) {
 export default function TrendingRecipes({
   recipes,
   categories,
+  categoriesLoading = false,
   loading = false,
   error = '',
   query,
@@ -109,6 +110,11 @@ export default function TrendingRecipes({
   return (
     <section className="trending-section" id="trending">
       <div className="trending-inner">
+        {categoriesLoading && (
+          <p className="category-loading" role="status">
+            Loading recipe categories...
+          </p>
+        )}
         <CategoryBar
           categories={categories}
           selectedCategory={filters.category}

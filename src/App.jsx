@@ -30,6 +30,8 @@ export default function App() {
   const [query, setQuery] = React.useState('')
   const [filters, setFilters] = React.useState(initialFilters)
   const [categories, setCategories] = React.useState(DEFAULT_CATEGORIES)
+  const [categoriesLoading, setCategoriesLoading] = React.useState(true)
+  const [categoriesError, setCategoriesError] = React.useState('')
   const [recipes, setRecipes] = React.useState(fallbackRecipes)
   const [loading, setLoading] = React.useState(true)
   const [apiError, setApiError] = React.useState('')
@@ -44,7 +46,18 @@ export default function App() {
   React.useEffect(() => {
     let cancelled = false
     fetchCategories().then((list) => {
-      if (!cancelled && list.length > 0) setCategories(list)
+      if (cancelled) return
+      if (list.length > 0) {
+        setCategories(list)
+      } else {
+        setCategoriesError('No categories were returned. Showing the default categories.')
+      }
+    }).catch(() => {
+      if (!cancelled) {
+        setCategoriesError('Unable to load categories. Showing the default categories.')
+      }
+    }).finally(() => {
+      if (!cancelled) setCategoriesLoading(false)
     })
     return () => {
       cancelled = true
@@ -115,8 +128,9 @@ export default function App() {
   const catalogProps = {
     recipes,
     categories,
+    categoriesLoading,
     loading,
-    error: apiError,
+    error: [categoriesError, apiError].filter(Boolean).join(' '),
     query,
     onQueryChange: setQuery,
     filters,

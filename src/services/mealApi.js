@@ -167,15 +167,10 @@ export function normalizeMeal(meal, fallbackCategory = '') {
 }
 
 export async function fetchCategories() {
-  try {
-    const res = await fetch(`${BASE_URL}/categories.php`)
-    if (!res.ok) throw new Error('Failed to load categories')
-    const data = await res.json()
-    const list = (data.categories || []).map((c) => c.strCategory).filter(Boolean)
-    return list.length > 0 ? list : DEFAULT_CATEGORIES
-  } catch {
-    return DEFAULT_CATEGORIES
-  }
+  const res = await fetch(`${BASE_URL}/categories.php`)
+  if (!res.ok) throw new Error('Failed to load categories')
+  const data = await res.json()
+  return (data.categories || []).map((c) => c.strCategory).filter(Boolean)
 }
 
 export async function fetchMeals({ query = '', category = '' } = {}) {

@@ -969,6 +969,32 @@ img {
   font-size: 13px;
 }
 
+.detail-error-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail-error-notice button {
+  flex: 0 0 auto;
+  border: 0;
+  padding: 2px;
+  background: transparent;
+  color: var(--green-hover);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.category-loading {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .recipe-card-skeleton {
   display: grid;
   gap: 10px;

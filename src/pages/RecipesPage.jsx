@@ -4,6 +4,7 @@ import TrendingRecipes from '../components/TrendingRecipes.jsx'
 export default function RecipesPage({
   recipes,
   categories,
+  categoriesLoading,
   loading,
   error,
   query,
@@ -32,6 +33,7 @@ export default function RecipesPage({
       <TrendingRecipes
         recipes={recipes}
         categories={categories}
+        categoriesLoading={categoriesLoading}
         loading={loading}
         error={error}
         query={query}

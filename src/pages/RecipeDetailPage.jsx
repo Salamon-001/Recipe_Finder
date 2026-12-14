@@ -60,6 +60,8 @@ export default function RecipeDetailPage({
 
   const [recipe, setRecipe] = React.useState(cachedRecipe)
   const [loading, setLoading] = React.useState(!cachedRecipe?.isFullDetail)
+  const [detailError, setDetailError] = React.useState('')
+  const [retryCount, setRetryCount] = React.useState(0)
   const [imgError, setImgError] = React.useState(false)
   const [servings, setServings] = React.useState(cachedRecipe?.servings || 4)
   const [completedSteps, setCompletedSteps] = React.useState(() => new Set())
@@ -83,11 +85,13 @@ export default function RecipeDetailPage({
     if (initial?.isFullDetail) {
       setRecipe(initial)
       setServings(initial.servings || 4)
+      setDetailError('')
       setLoading(false)
       return undefined
     }
 
     let cancelled = false
+    setDetailError('')
     setLoading(true)
     setRecipe(initial)
 
@@ -101,13 +105,16 @@ export default function RecipeDetailPage({
         setLoading(false)
       })
       .catch(() => {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) {
+          setDetailError('Unable to load the full recipe details. Check your connection and try again.')
+          setLoading(false)
+        }
       })
 
     return () => {
       cancelled = true
     }
-  }, [id, recipes, favorites])
+  }, [id, recipes, favorites, retryCount])
 
   React.useEffect(() => {
     if (recipe?.id && onViewRecipe) {
@@ -126,6 +133,23 @@ export default function RecipeDetailPage({
   }
 
   if (!recipe) {
+    if (detailError) {
+      return (
+        <section className="detail-empty" aria-labelledby="detail-error-heading">
+          <h1 id="detail-error-heading">Recipe details could not be loaded</h1>
+          <p role="alert">{detailError}</p>
+          <button
+            className="primary-button"
+            type="button"
+            onClick={() => setRetryCount((count) => count + 1)}
+          >
+            Try again
+          </button>
+          <Link to="/recipes">Browse all recipes</Link>
+        </section>
+      )
+    }
+
     return (
       <section className="detail-empty">
         <h1>Recipe not found</h1>
@@ -190,6 +214,15 @@ export default function RecipeDetailPage({
           <ChevronLeftIcon />
           <span>Back to recipes</span>
         </Link>
+
+        {detailError && (
+          <div className="api-notice detail-error-notice" role="alert">
+            <span>{detailError} Showing the recipe information already available.</span>
+            <button type="button" onClick={() => setRetryCount((count) => count + 1)}>
+              Try again
+            </button>
+          </div>
+        )}
 
         <div className="recipe-detail-grid">
           <div className="recipe-detail-media">
